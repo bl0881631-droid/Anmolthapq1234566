@@ -2301,7 +2301,26 @@ local function isGenericRefusal(str)
 		or string.find(low, "can't assist with", 1, true) ~= nil
 end
 
+local function cleanUtf8(text)
+	local s = tostring(text or "")
+	local out, i = {}, 1
+	while i <= #s do
+		local length, bad = utf8.len(s, i)
+		if length then
+			table.insert(out, string.sub(s, i))
+			break
+		end
+		table.insert(out, string.sub(s, i, bad - 1))
+		i = bad + 1
+	end
+	return table.concat(out)
+end
+
 local function sendGroqChat(req, msgs, myGen)
+	-- remove broken characters so the message can always be turned into JSON
+	for _, message in ipairs(msgs) do
+		message.content = cleanUtf8(message.content)
+	end
 	local candidates = buildCandidateModels(req, myGen)
 	if myGen ~= requestGen then return false, "Stopped." end
 	local lastErr = "No endpoints tried."
