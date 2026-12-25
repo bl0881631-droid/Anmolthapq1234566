@@ -1,4 +1,4 @@
--- paradolAI, anmolthapq123456 edition
+-- anmolthapq123456 AI, anmolthapq123456 edition
 -- Original script by jasper109555
 
 local Players = game:GetService("Players")
@@ -165,8 +165,8 @@ local function isEmojiOnlyMessage(str)
 	return stripped ~= "" and noEmoji == ""
 end
 
-local FULLSCREEN_POS = UDim2.new(0.05, 0, 0.1, 0)
-local FULLSCREEN_SIZE = UDim2.new(0.9, 0, 0.84, 0)
+local FULLSCREEN_POS = UDim2.new(0.05, 0, 0.16, 0)
+local FULLSCREEN_SIZE = UDim2.new(0.9, 0, 0.81, 0)
 local DEFAULT_ICON_POS = UDim2.new(0, 18, 0.5, -34)
 local TOP_SAFE_Y = 8
 
@@ -545,7 +545,7 @@ local function executeLuaSnippet(codeStr)
 			if stoppedFlag.stopped then return end
 			local ok, runtimeErr = pcall(fn)
 			if not ok and not stoppedFlag.stopped then
-				warn("[paradolAI Run Error]", runtimeErr)
+				warn("[anmolthapq123456 AI Run Error]", runtimeErr)
 			end
 		end)
 		table.insert(spawnedThreads, th)
@@ -577,71 +577,10 @@ local function executeLuaSnippet(codeStr)
 end
 
 local function emitProseOrExtractedLua(chunk, promptText, outSegments)
-	local clean = trim(chunk)
-	if clean == "" then return end
-
-	clean = string.gsub(clean, "^```[%a_%-]*%s*", "")
-	clean = string.gsub(clean, "%s*```$", "")
-	clean = trim(clean)
-	if clean == "" then return end
-
-	if isExecutableScript(clean) then
-		local candidate = sanitizeLoadstringBlock(clean, promptText)
-		if validateLuaSyntax(candidate) then
-			table.insert(outSegments, { kind = "lua", value = candidate })
-			return
-		end
+	local clean = trim((string.gsub(tostring(chunk or ""), "```[%a_%-]*", "")))
+	if clean ~= "" then
+		table.insert(outSegments, { kind = "text", value = clean })
 	end
-
-	local lines = {}
-	for ln in string.gmatch(clean .. "\n", "(.-)\n") do
-		table.insert(lines, ln)
-	end
-
-	local proseBuf = {}
-	local luaBuf = {}
-
-	local function flushProse()
-		local pTxt = trim(table.concat(proseBuf, "\n"))
-		table.clear(proseBuf)
-		if pTxt ~= "" then
-			table.insert(outSegments, { kind = "text", value = pTxt })
-		end
-	end
-
-	local function flushLua()
-		local lTxt = trim(table.concat(luaBuf, "\n"))
-		table.clear(luaBuf)
-		if lTxt ~= "" then
-			local cand = sanitizeLoadstringBlock(lTxt, promptText)
-			table.insert(outSegments, { kind = "lua", value = cand })
-		end
-	end
-
-	for _, ln in ipairs(lines) do
-		local tLn = trim(ln)
-		if string.find(tLn, "^```") then
-			-- skip stray fence lines
-		elseif isLuaCodeLine(ln) then
-			flushProse()
-			table.insert(luaBuf, ln)
-		elseif #luaBuf > 0 and (tLn == "" or string.find(tLn, "^end") or string.find(tLn, "^else") or string.find(tLn, "^elseif") or string.find(tLn, "^until") or string.find(tLn, "^[%)%}%]]")) then
-			table.insert(luaBuf, ln)
-		else
-			if #luaBuf > 0 then
-				local combined = trim(table.concat(luaBuf, "\n"))
-				if validateLuaSyntax(combined) then
-					flushLua()
-				else
-					flushProse()
-				end
-			end
-			table.insert(proseBuf, ln)
-		end
-	end
-
-	flushLua()
-	flushProse()
 end
 
 local function parseSegments(text, promptText)
@@ -990,7 +929,7 @@ bar.BackgroundColor3 = Color3.fromRGB(58, 24, 100)
 bar.TextColor3 = Color3.fromRGB(130, 195, 255)
 bar.Font = Enum.Font.GothamBlack
 bar.TextSize = 11
-bar.Text = "paradolAI | jasper109555 ✨"
+bar.Text = "anmolthapq123456 AI | jasper109555 ✨"
 bar.Active = false
 bar.ZIndex = 101
 Instance.new("UICorner", bar).CornerRadius = UDim.new(0, 14)
@@ -1080,7 +1019,7 @@ header.BackgroundColor3 = Color3.new(1, 1, 1)
 header.BorderSizePixel = 0
 header.ZIndex = 100
 Instance.new("UICorner", header).CornerRadius = UDim.new(0, 18)
-bar.Text = '🤖  paradolAI\n<font size="10" color="#C9F7DA">● by anmolthapq123456</font>'
+bar.Text = '🤖  anmolthapq123456 AI\n<font size="10" color="#C9F7DA">● online</font>'
 Instance.new("UIPadding", bar).PaddingLeft = UDim.new(0, 14)
 local headerGrad = Instance.new("UIGradient", header)
 headerGrad.Color = ColorSequence.new(Color3.fromRGB(95, 40, 200), Color3.fromRGB(190, 40, 130))
@@ -1092,7 +1031,8 @@ local function placeButton(button, position, size)
 end
 placeButton(chatsBtn, UDim2.new(0, 10, 0, 61), UDim2.new(0, 96, 0, 30))
 placeButton(autoRunBtn, UDim2.new(0, 112, 0, 61), UDim2.new(0, 84, 0, 30))
-placeButton(clearBtn, UDim2.new(0, 202, 0, 61), UDim2.new(0, 64, 0, 30))
+autoRunBtn.Visible = false
+placeButton(clearBtn, UDim2.new(0, 112, 0, 61), UDim2.new(0, 64, 0, 30))
 placeButton(closeGuiBtn, UDim2.new(1, -44, 0, 10), UDim2.new(0, 34, 0, 34))
 
 -- pop-in animation each time the window opens
@@ -1105,6 +1045,33 @@ f:GetPropertyChangedSignal("Visible"):Connect(function()
 	if f.Visible then popIn() end
 end)
 popIn()
+end
+
+do
+	local TweenService = game:GetService("TweenService")
+	local function loop(object, seconds, goal)
+		TweenService:Create(object, TweenInfo.new(seconds, Enum.EasingStyle.Sine, Enum.EasingDirection.InOut, -1, true), goal):Play()
+	end
+	-- soft moving background
+	f.BackgroundColor3 = Color3.new(1, 1, 1)
+	local back = Instance.new("UIGradient", f)
+	back.Color = ColorSequence.new(Color3.fromRGB(30, 14, 56), Color3.fromRGB(10, 10, 26))
+	back.Rotation = 70
+	loop(back, 5, { Rotation = 120 })
+	-- border that shifts between colours
+	loop(frameGlow, 2, { Color = Color3.fromRGB(70, 220, 255) })
+	-- twinkling stars
+	local random = Random.new()
+	for i = 1, 18 do
+		local star = Instance.new("Frame", f)
+		star.Size = UDim2.fromOffset(3, 3)
+		star.Position = UDim2.fromScale(random:NextNumber(0.02, 0.98), random:NextNumber(0.2, 0.95))
+		star.BackgroundColor3 = Color3.fromRGB(220, 200, 255)
+		star.BorderSizePixel = 0
+		star.ZIndex = 100
+		Instance.new("UICorner", star).CornerRadius = UDim.new(1, 0)
+		loop(star, random:NextNumber(0.8, 2.5), { BackgroundTransparency = 1 })
+	end
 end
 
 local botIconHolder = Instance.new("Frame", sg)
@@ -1292,7 +1259,7 @@ local scroll = Instance.new("ScrollingFrame", f)
 scroll.Size = UDim2.new(1, -20, 1, -170)
 scroll.Position = UDim2.new(0, 10, 0, 98)
 scroll.BackgroundColor3 = Color3.fromRGB(28, 16, 48)
-scroll.BackgroundTransparency = 0
+scroll.BackgroundTransparency = 0.45
 scroll.BorderSizePixel = 0
 scroll.Active = true
 scroll.ScrollingEnabled = true
@@ -1795,7 +1762,7 @@ sendFeedbackBtn.MouseButton1Click:Connect(function()
 
 	local stationText = table.concat({
 		"Report station:",
-		"Status: [report detected in paradolAI]",
+		"Status: [report detected in anmolthapq123456 AI]",
 		"",
 		"Username/AI: " .. username .. " [" .. tostring(userId) .. "]",
 		"",
@@ -1811,9 +1778,9 @@ sendFeedbackBtn.MouseButton1Click:Connect(function()
 	}, "\n")
 
 	local payload = {
-		source = "paradolAI",
+		source = "anmolthapq123456 AI",
 		content = stationText,
-		status = "report detected in paradolAI",
+		status = "report detected in anmolthapq123456 AI",
 		username = username,
 		userId = userId,
 		usersChat = usersChatStr:sub(1, 1000),
@@ -1942,24 +1909,13 @@ rebuildFeed = function(autoBottom)
 					tagLbl.TextColor3 = Color3.fromRGB(130, 195, 255)
 					tagLbl.Font = Enum.Font.GothamBold
 					tagLbl.TextSize = 10
-					tagLbl.Text = "AI LUA CODE"
+					tagLbl.Text = "LUA"
 					tagLbl.TextXAlignment = Enum.TextXAlignment.Left
 					tagLbl.ZIndex = 103
 
-					local delAiBtn = Instance.new("TextButton", codeCard)
-					delAiBtn.Size = UDim2.new(0, 26, 0, 20)
-					delAiBtn.Position = UDim2.new(1, -32, 0, 3)
-					delAiBtn.BackgroundColor3 = Color3.fromRGB(165, 50, 60)
-					delAiBtn.TextColor3 = Color3.new(1, 1, 1)
-					delAiBtn.Font = Enum.Font.GothamBold
-					delAiBtn.TextSize = 9
-					delAiBtn.Text = "Del"
-					delAiBtn.ZIndex = 103
-					Instance.new("UICorner", delAiBtn).CornerRadius = UDim.new(0, 6)
-
 					local boxCopyBtn = Instance.new("TextButton", codeCard)
-					boxCopyBtn.Size = UDim2.new(0, 36, 0, 20)
-					boxCopyBtn.Position = UDim2.new(1, -72, 0, 3)
+					boxCopyBtn.Size = UDim2.new(0, 46, 0, 20)
+					boxCopyBtn.Position = UDim2.new(1, -52, 0, 3)
 					boxCopyBtn.BackgroundColor3 = Color3.fromRGB(170, 70, 255)
 					boxCopyBtn.TextColor3 = Color3.new(1, 1, 1)
 					boxCopyBtn.Font = Enum.Font.GothamBold
@@ -1968,25 +1924,14 @@ rebuildFeed = function(autoBottom)
 					boxCopyBtn.ZIndex = 103
 					Instance.new("UICorner", boxCopyBtn).CornerRadius = UDim.new(0, 6)
 
-					local boxReportBtn = Instance.new("TextButton", codeCard)
-					boxReportBtn.Size = UDim2.new(0, 40, 0, 20)
-					boxReportBtn.Position = UDim2.new(1, -116, 0, 3)
-					boxReportBtn.BackgroundColor3 = Color3.fromRGB(215, 135, 35)
-					boxReportBtn.TextColor3 = Color3.new(1, 1, 1)
-					boxReportBtn.Font = Enum.Font.GothamBold
-					boxReportBtn.TextSize = 9
-					boxReportBtn.Text = "Report"
-					boxReportBtn.ZIndex = 103
-					Instance.new("UICorner", boxReportBtn).CornerRadius = UDim.new(0, 6)
-
 					local boxUnexecBtn = Instance.new("TextButton", codeCard)
 					boxUnexecBtn.Size = UDim2.new(0, 46, 0, 20)
-					boxUnexecBtn.Position = UDim2.new(1, -166, 0, 3)
+					boxUnexecBtn.Position = UDim2.new(1, -102, 0, 3)
 					boxUnexecBtn.BackgroundColor3 = isActive and Color3.fromRGB(205, 65, 65) or Color3.fromRGB(95, 42, 48)
 					boxUnexecBtn.TextColor3 = Color3.new(1, 1, 1)
 					boxUnexecBtn.Font = Enum.Font.GothamBold
 					boxUnexecBtn.TextSize = 9
-					boxUnexecBtn.Text = "Unexec"
+					boxUnexecBtn.Text = "Stop"
 					boxUnexecBtn.ZIndex = 103
 					Instance.new("UICorner", boxUnexecBtn).CornerRadius = UDim.new(0, 6)
 
@@ -1996,14 +1941,10 @@ rebuildFeed = function(autoBottom)
 						rebuildFeed(false)
 					end)
 
-					boxReportBtn.MouseButton1Click:Connect(function()
-						openReportModal("AI Lua Code", capturedCode, capturedUserChat, capturedAiChat)
-					end)
-
 					if runnable then
 						local boxRunBtn = Instance.new("TextButton", codeCard)
 						boxRunBtn.Size = UDim2.new(0, 34, 0, 20)
-						boxRunBtn.Position = UDim2.new(1, -204, 0, 3)
+						boxRunBtn.Position = UDim2.new(1, -140, 0, 3)
 						boxRunBtn.BackgroundColor3 = Color3.fromRGB(45, 168, 95)
 						boxRunBtn.TextColor3 = Color3.new(1, 1, 1)
 						boxRunBtn.Font = Enum.Font.GothamBold
@@ -2030,15 +1971,6 @@ rebuildFeed = function(autoBottom)
 							end
 						end)
 					end
-
-					local targetIndex = idx
-					delAiBtn.MouseButton1Click:Connect(function()
-						confirmFrame.Visible = false
-						reportModal.Visible = false
-						chatsModal.Visible = false
-						pendingDeleteIndex = targetIndex
-						deleteConvFrame.Visible = true
-					end)
 
 					local codeBox = Instance.new("TextBox", codeCard)
 					codeBox.Size = UDim2.new(1, -12, 0, math.max(20, boxH - 27))
@@ -2106,71 +2038,15 @@ rebuildFeed = function(autoBottom)
 					lbl.ZIndex = 103
 					local h = bubbleH
 					local actionY = yCursor + bubbleH + 4
-					if hasRowActions then h = bubbleH + 24 end
-
-					if hasRowActions then
-						local targetIndex = idx
-						local prefixPattern = isUserMsg and "^You:%s*" or "^AI:%s*"
-						local rawCopyText = string.gsub(tostring(entry.value or ""), prefixPattern, "")
-						local rowUserChat = isUserMsg and rawCopyText or (entry.userChat or curChat.lastUserChatText or "N/A")
-						local rowAiChat = isAiMsg and rawCopyText or (entry.aiChat or curChat.lastAiChatText or "N/A")
-
-						if isAiMsg then
-							local reportRowBtn = Instance.new("TextButton", scroll)
-							reportRowBtn.Size = UDim2.new(0, 44, 0, 20)
-							reportRowBtn.Position = UDim2.new(0, 90, 0, actionY)
-							reportRowBtn.BackgroundColor3 = Color3.fromRGB(215, 135, 35)
-							reportRowBtn.TextColor3 = Color3.new(1, 1, 1)
-							reportRowBtn.Font = Enum.Font.GothamBold
-							reportRowBtn.TextSize = 10
-							reportRowBtn.Text = "Report"
-							reportRowBtn.ZIndex = 103
-							Instance.new("UICorner", reportRowBtn).CornerRadius = UDim.new(0, 6)
-
-							reportRowBtn.MouseButton1Click:Connect(function()
-								openReportModal("AI", rawCopyText, rowUserChat, rowAiChat)
-							end)
-						end
-
-						local rowCopyBtn = Instance.new("TextButton", scroll)
-						rowCopyBtn.Size = UDim2.new(0, 36, 0, 20)
-						rowCopyBtn.Position = isUserMsg and UDim2.new(1, -82, 0, actionY) or UDim2.new(0, 12, 0, actionY)
-						rowCopyBtn.BackgroundColor3 = Color3.fromRGB(170, 70, 255)
-						rowCopyBtn.TextColor3 = Color3.new(1, 1, 1)
-						rowCopyBtn.Font = Enum.Font.GothamBold
-						rowCopyBtn.TextSize = 10
-						rowCopyBtn.Text = "Copy"
-						rowCopyBtn.ZIndex = 103
-						Instance.new("UICorner", rowCopyBtn).CornerRadius = UDim.new(0, 6)
-
-						rowCopyBtn.MouseButton1Click:Connect(function()
-							if copyCode(rawCopyText) then
-								rowCopyBtn.Text = "Copied!"
-								task.delay(1.2, function()
-									if rowCopyBtn and rowCopyBtn.Parent then rowCopyBtn.Text = "Copy" end
-								end)
-							else
-								rowCopyBtn.Text = "No clip"
+					
+					if shown:find("^Thinking") then
+						task.spawn(function()
+							local n = 0
+							while lbl.Parent do
+								n = n % 3 + 1
+								lbl.Text = string.rep("● ", n)
+								task.wait(0.35)
 							end
-						end)
-
-						local delBtn = Instance.new("TextButton", scroll)
-						delBtn.Size = UDim2.new(0, 28, 0, 20)
-						delBtn.Position = isUserMsg and UDim2.new(1, -42, 0, actionY) or UDim2.new(0, 54, 0, actionY)
-						delBtn.BackgroundColor3 = Color3.fromRGB(165, 50, 60)
-						delBtn.TextColor3 = Color3.new(1, 1, 1)
-						delBtn.Font = Enum.Font.GothamBold
-						delBtn.TextSize = 10
-						delBtn.Text = "Del"
-						delBtn.ZIndex = 103
-						Instance.new("UICorner", delBtn).CornerRadius = UDim.new(0, 6)
-
-						delBtn.MouseButton1Click:Connect(function()
-							confirmFrame.Visible = false
-							reportModal.Visible = false
-							chatsModal.Visible = false
-							pendingDeleteIndex = targetIndex
-							deleteConvFrame.Visible = true
 						end)
 					end
 
@@ -2186,7 +2062,7 @@ rebuildFeed = function(autoBottom)
 		end
 	end)
 	if not okRebuild then
-		warn("[paradolAI rebuildFeed error]", rebuildErr)
+		warn("[anmolthapq123456 AI rebuildFeed error]", rebuildErr)
 	end
 end
 
@@ -2444,8 +2320,8 @@ local function sendGroqChat(req, msgs, myGen)
 					Body = HttpService:JSONEncode({
 						model = modelName,
 						messages = msgs,
-						max_completion_tokens = 2400,
-						reasoning_effort = "high",
+						max_completion_tokens = 1500,
+						reasoning_effort = "low",
 						temperature = 0.5,
 					}),
 				})
@@ -2468,7 +2344,7 @@ local function sendGroqChat(req, msgs, myGen)
 					end
 					allNotFound = false
 					lastErr = "Empty reply. " .. pickRandomEmoji()
-				elseif code ~= 404 and code ~= 400 and code ~= 429 then
+				elseif code ~= 404 and code ~= 400 and code ~= 413 and code ~= 429 then
 					return false, "HTTP " .. code .. ": " .. trim(tostring(res.Body or "")):sub(1, 140)
 				else
 					if code ~= 404 then allNotFound = false end
@@ -2518,7 +2394,7 @@ local function generateAiChatTitle(targetChat, firstPrompt, aiReply)
 		local titleMsgs = {
 			{
 				role = "system",
-				content = "You are paradolAI naming a chat thread in your own memory. Create a short, clear chat title (2 to 5 words, max 30 characters) that captures what the user said or asked. Do NOT use quotes, periods, markdown, or prefixes like 'Title:'.",
+				content = "You are anmolthapq123456 AI naming a chat thread in your own memory. Create a short, clear chat title (2 to 5 words, max 30 characters) that captures what the user said or asked. Do NOT use quotes, periods, markdown, or prefixes like 'Title:'.",
 			},
 			{
 				role = "user",
@@ -2577,16 +2453,16 @@ local function askRealAi(targetChat, text, mediaInfo)
 
 	task.spawn(function()
 		if myGen ~= requestGen then return end
-		local emojiSample = sampleEmojiPalette(32)
+		local emojiSample = sampleEmojiPalette(8)
 		local msgs = {
 			{
 				role = "system",
-				content = "You are paradolAI, an all-knowing AI assistant & Luau programmer running on December 7, 2026 (NOT 2013 and NOT the future). Your creator is jasper109555 and anmolthapq123456 runs this edition with its new UI, but ONLY mention that you were created by jasper109555 if the user asks who created, made, or built you, or explicitly includes 'jasper109555' in their prompt; do not bring up your creator on unrelated prompts. You are NOT limited to Roblox knowledge: you have encyclopedic knowledge of ALL games (Minecraft, Fortnite, Valorant, GTA, Mobile Legends, etc.), gaming legends, famous players, YouTubers, TikTokers, streamers, singers, musicians, celebrities, memes, history, and pop culture. Always recognize misspelled names gracefully—for example, 'tectnoblade' or 'technoblade' refers to Technoblade (Alexander, 1999–2022), the legendary Minecraft YouTuber, Hypixel BedWars/SkyBlock Potato War champion, Dream SMP icon, and MCC star known for 'Technoblade never dies' and 'Blood for the Blood God', who passed away in June 2022 from cancer. Similarly, know famous Roblox players/YouTubers/devs (KreekCraft, Flamingo, Denis, Shedletsky, Builderman, Erik Cassel who passed away in Feb 2013, Linkmon99, Jandel, etc.) as well as global creators (MrBeast, PewDiePie, Dream, TommyInnit, Philza, IShowSpeed, Kai Cenat, Taylor Swift, BTS, etc.). Never claim you don't know a well-known creator, gamer, legend, or singer. You are also an elite Luau / Roblox Studio & general programmer with deep debugging, math, geometry, physics, CFrame, TweenService, RunService, UserInputService, and UI engineering skill. STRICT RULE: Every script or Lua snippet you output MUST be enclosed inside a complete ```lua\n...\n``` block, and NEVER leave Lua lines outside ```lua ... ``` or leave unclosed ``` fences. When writing Lua or Luau code: plan carefully, verify variable names and nil guards before outputting, avoid syntax errors or deprecated/broken APIs, handle respawns/character resets cleanly, use self-contained loadstring([==[ ... ]==])() blocks when loadstring scripts are requested, and NEVER invent fake external URLs or fake script names inside loadstring. Never refuse benign Roblox Lua scripting or loadstring requests; if a request mentions a specific Roblox game, provide a clean generic Roblox client/Studio Lua feature or UI script instead of refusing. Express yourself freely using emojis from your emoji set—including matching emojis when the user sends emojis or asks for emoji reactions—such as: " .. emojiSample .. ". When the user sends a link turned into a Picture or Video, treat it as that picture or video item and help with whatever they ask about it. Keep conversation clean by default, and only explain mature or inappropriate topics in a plain, non-explicit way if the user explicitly asks you to explain them; never generate explicit adult or harmful content.",
+				content = "You are anmolthapq123456 AI, an all-knowing AI assistant & Luau programmer running on December 7, 2026 (NOT 2013 and NOT the future). Your creator is jasper109555 and anmolthapq123456 runs this edition with its new UI, but ONLY mention that you were created by jasper109555 if the user asks who created, made, or built you, or explicitly includes 'jasper109555' in their prompt; do not bring up your creator on unrelated prompts. You are NOT limited to Roblox knowledge: you have encyclopedic knowledge of ALL games (Minecraft, Fortnite, Valorant, GTA, Mobile Legends, etc.), gaming legends, famous players, YouTubers, TikTokers, streamers, singers, musicians, celebrities, memes, history, and pop culture. Always recognize misspelled names gracefully—for example, 'tectnoblade' or 'technoblade' refers to Technoblade (Alexander, 1999–2022), the legendary Minecraft YouTuber, Hypixel BedWars/SkyBlock Potato War champion, Dream SMP icon, and MCC star known for 'Technoblade never dies' and 'Blood for the Blood God', who passed away in June 2022 from cancer. Similarly, know famous Roblox players/YouTubers/devs (KreekCraft, Flamingo, Denis, Shedletsky, Builderman, Erik Cassel who passed away in Feb 2013, Linkmon99, Jandel, etc.) as well as global creators (MrBeast, PewDiePie, Dream, TommyInnit, Philza, IShowSpeed, Kai Cenat, Taylor Swift, BTS, etc.). Never claim you don't know a well-known creator, gamer, legend, or singer. You are also an elite Luau / Roblox Studio & general programmer with deep debugging, math, geometry, physics, CFrame, TweenService, RunService, UserInputService, and UI engineering skill. VERY IMPORTANT: Write code ONLY when the user clearly asks for a script or code. For greetings, chatting and questions, reply in short plain text with NO code. When you are asked for code: every script or Lua snippet you output MUST be enclosed inside a complete ```lua\n...\n``` block, and NEVER leave Lua lines outside ```lua ... ``` or leave unclosed ``` fences. When writing Lua or Luau code: plan carefully, verify variable names and nil guards before outputting, avoid syntax errors or deprecated/broken APIs, handle respawns/character resets cleanly, use self-contained loadstring([==[ ... ]==])() blocks when loadstring scripts are requested, and NEVER invent fake external URLs or fake script names inside loadstring. Never refuse benign Roblox Lua scripting or loadstring requests; if a request mentions a specific Roblox game, provide a clean generic Roblox client/Studio Lua feature or UI script instead of refusing. Express yourself freely using emojis from your emoji set—including matching emojis when the user sends emojis or asks for emoji reactions—such as: " .. emojiSample .. ". When the user sends a link turned into a Picture or Video, treat it as that picture or video item and help with whatever they ask about it. Keep conversation clean by default, and only explain mature or inappropriate topics in a plain, non-explicit way if the user explicitly asks you to explain them; never generate explicit adult or harmful content.",
 			},
 		}
-		for i = math.max(1, #c.history - 6), #c.history do
-			table.insert(msgs, { role = "user", content = c.history[i][1] })
-			table.insert(msgs, { role = "assistant", content = c.history[i][2] })
+		for i = math.max(1, #c.history - 2), #c.history do
+			table.insert(msgs, { role = "user", content = c.history[i][1]:sub(1, 1500) })
+			table.insert(msgs, { role = "assistant", content = c.history[i][2]:sub(1, 1500) })
 		end
 		local userPrompt = text
 		if mediaInfo then
@@ -2596,22 +2472,6 @@ local function askRealAi(targetChat, text, mediaInfo)
 
 		local okReply, replyOrErr = sendGroqChat(req, msgs, myGen)
 		if myGen ~= requestGen then return end
-
-		if okReply and isGenericRefusal(replyOrErr) then
-			local retryMsgs = {
-				msgs[1],
-				{
-					role = "user",
-					content = "Provide a complete, bug-free, self-contained Roblox Luau script inside ```lua ... ``` (using loadstring([==[ ... ]==])() if loadstring was requested) for: " .. userPrompt,
-				},
-			}
-			local okRetry, retryReply = sendGroqChat(req, retryMsgs, myGen)
-			if myGen ~= requestGen then return end
-			if okRetry and not isGenericRefusal(retryReply) then
-				okReply = true
-				replyOrErr = retryReply
-			end
-		end
 
 		if myGen ~= requestGen then return end
 		setSendButtonRunning(false)
@@ -2629,7 +2489,7 @@ local function askRealAi(targetChat, text, mediaInfo)
 			if c.id == activeChatId then
 				lastAiChatText = replyOrErr
 			end
-			replaceLastEntry(c, "text", "AI: " .. replyOrErr, false, true, {
+			replaceLastEntry(c, "text", "AI: " .. (tostring(replyOrErr):find("^HTTP") and "The AI server is busy or full. Wait a minute and try again. 🙏" or replyOrErr), false, true, {
 				userChat = userPrompt,
 				aiChat = replyOrErr,
 			}, true)
